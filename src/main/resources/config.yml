@@ -1,0 +1,43 @@
+# HelpSignal Plugin Configuration
+# Developed by XMCraft Team
+
+# Help Command Settings
+help:
+  broadcast-to-all: true
+  format: "&c[求救] &e%player% &7正在请求帮助！位置: &f%x%, %y%, %z%"
+  admin-format: "&c[管理员求救] &e%player% &7正在请求帮助！位置: &f%x%, %y%, %z%"
+
+# Unstuck Command Settings
+unstuck:
+  search-radius: 5
+  max-search-radius: 10
+  safe-blocks:
+    - "STONE"
+    - "DIRT"
+    - "GRASS_BLOCK"
+    - "COBBLESTONE"
+    - "OAK_PLANKS"
+    - "BEDROCK"
+  unsafe-blocks:
+    - "LAVA"
+    - "WATER"
+    - "FIRE"
+    - "SOUL_FIRE"
+    - "CACTUS"
+    - "MAGMA_BLOCK"
+
+# Cooldown Settings
+cooldown:
+  enabled: true
+  help-cooldown: 60
+  unstuck-cooldown: 300
+
+# Messages
+messages:
+  help-sent: "&a求救信号已发送！"
+  help-received-admin: "&c[求救] &e%player% &7正在请求帮助！"
+  unstuck-success: "&a已传送到安全位置！"
+  unstuck-failed: "&c未找到安全位置，已传送至重生点"
+  cooldown-active: "&c请等待 &e%time% &c秒后再使用"
+  no-permission: "&c你没有权限使用此命令"
+  player-only: "&c此命令只能由玩家执行"

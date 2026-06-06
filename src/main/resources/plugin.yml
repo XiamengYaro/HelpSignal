@@ -1,0 +1,35 @@
+name: HelpSignal
+version: ${project.version}
+main: com.xmcraft.helpsignal.HelpSignalPlugin
+api-version: '1.20'
+description: XMCraft 运营组开发 - 求救信号与脱离卡死插件
+author: XMCraft Team
+
+commands:
+  sos:
+    description: Send a help signal
+    usage: /sos [admin|message]
+    permission: helpsignal.use
+    aliases: [help, 求救]
+  unstuck:
+    description: Escape from stuck position
+    usage: /unstuck
+    permission: helpsignal.unstuck
+  helpreload:
+    description: Reload HelpSignal plugin configuration
+    usage: /helpreload
+    permission: helpsignal.reload
+
+permissions:
+  helpsignal.use:
+    description: Allows using the help command
+    default: true
+  helpsignal.unstuck:
+    description: Allows using the unstuck command
+    default: true
+  helpsignal.admin:
+    description: Receive admin help notifications
+    default: op
+  helpsignal.reload:
+    description: Allows reloading the plugin configuration
+    default: op

@@ -1,0 +1,71 @@
+package com.xmcraft.helpsignal.config;
+
+import com.xmcraft.helpsignal.HelpSignalPlugin;
+import org.bukkit.ChatColor;
+import org.bukkit.configuration.file.FileConfiguration;
+
+import java.util.List;
+
+public class ConfigManager {
+
+    private final HelpSignalPlugin plugin;
+    private FileConfiguration config;
+
+    public ConfigManager(HelpSignalPlugin plugin) {
+        this.plugin = plugin;
+        this.config = plugin.getConfig();
+    }
+
+    public void reload() {
+        this.config = plugin.getConfig();
+    }
+
+    public String getMessage(String path) {
+        String message = config.getString("messages." + path, "&c消息未找到: " + path);
+        return colorize(message);
+    }
+
+    public String getHelpFormat() {
+        return colorize(config.getString("help.format", "&c[求救] &e%player% &7正在请求帮助！"));
+    }
+
+    public String getHelpAdminFormat() {
+        return colorize(config.getString("help.admin-format", "&c[管理员求救] &e%player% &7正在请求帮助！"));
+    }
+
+    public boolean isBroadcastToAll() {
+        return config.getBoolean("help.broadcast-to-all", true);
+    }
+
+    public int getSearchRadius() {
+        return config.getInt("unstuck.search-radius", 5);
+    }
+
+    public int getMaxSearchRadius() {
+        return config.getInt("unstuck.max-search-radius", 10);
+    }
+
+    public List<String> getSafeBlocks() {
+        return config.getStringList("unstuck.safe-blocks");
+    }
+
+    public List<String> getUnsafeBlocks() {
+        return config.getStringList("unstuck.unsafe-blocks");
+    }
+
+    public boolean isCooldownEnabled() {
+        return config.getBoolean("cooldown.enabled", true);
+    }
+
+    public int getHelpCooldown() {
+        return config.getInt("cooldown.help-cooldown", 60);
+    }
+
+    public int getUnstuckCooldown() {
+        return config.getInt("cooldown.unstuck-cooldown", 300);
+    }
+
+    private String colorize(String message) {
+        return ChatColor.translateAlternateColorCodes('&', message);
+    }
+}
