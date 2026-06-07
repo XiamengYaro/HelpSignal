@@ -32,6 +32,30 @@ cooldown:
   help-cooldown: 60
   unstuck-cooldown: 300
 
+# Downed / Injured System
+downed:
+  # Enable the downed system
+  enabled: true
+  # Countdown before final death (seconds)
+  death-countdown: 30
+  # Time required for rescue (seconds)
+  rescue-time: 5
+  # Health ratio restored on revive (0.0 - 1.0)
+  revive-health-ratio: 0.5
+  # Minimum health restored on revive
+  revive-health-min: 4
+  # Damage types allowed to hit downed players (empty = none)
+  allowed-damage-types:
+    - "PLAYER_ATTACK"
+  # Worlds where downed is enabled (empty = all worlds)
+  enabled-worlds: []
+  # Can players attack downed players
+  allow-attack-downed: false
+  # Can downed players attack others
+  downed-can-attack: false
+  # Monsters ignore downed players
+  monsters-ignore-downed: true
+
 # Messages
 messages:
   help-sent: "&a求救信号已发送！"
@@ -41,3 +65,16 @@ messages:
   cooldown-active: "&c请等待 &e%time% &c秒后再使用"
   no-permission: "&c你没有权限使用此命令"
   player-only: "&c此命令只能由玩家执行"
+  downed-triggered: "&c你受了重伤，倒地不起！等待救援..."
+  downed-countdown: "&c重伤倒计时: &e%time% &c秒"
+  downed-rescue-start: "&a%rescuer% 正在救援你..."
+  downed-rescue-progress: "&a正在救援 %target%... &e%time% &c秒"
+  downed-rescued: "&a你被 %rescuer% 成功救援！"
+  downed-rescue-success: "&a成功救援 %target%！"
+  downed-death: "&c你因伤势过重死亡了..."
+  downed-no-rescue: "&c无人救援，你已死亡..."
+  downed-killed: "&c你选择了放弃治疗"
+  downed-broadcast: "&c[重伤] &e%player% &7倒地不起，等待救援！"
+  downed-death-broadcast: "&c[重伤] &e%player% &7因伤势过重死亡了..."
+  downed-rescued-broadcast: "&a[重伤] &e%player% &7被 %rescuer% 成功救援！"
+  downed-move-warning: "&c您的伤势过重，请勿移动"

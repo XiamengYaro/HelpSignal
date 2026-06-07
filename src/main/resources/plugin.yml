@@ -19,6 +19,10 @@ commands:
     description: Reload HelpSignal plugin configuration
     usage: /helpreload
     permission: helpsignal.reload
+  die:
+    description: Skip downed state and die immediately
+    usage: /die
+    permission: helpsignal.downed.use
 
 permissions:
   helpsignal.use:
@@ -32,4 +36,10 @@ permissions:
     default: op
   helpsignal.reload:
     description: Allows reloading the plugin configuration
+    default: op
+  helpsignal.downed.use:
+    description: Affected by the downed system
+    default: true
+  helpsignal.downed.bypass:
+    description: Bypass the downed system
     default: op

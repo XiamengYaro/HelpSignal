@@ -4,7 +4,11 @@ import com.xmcraft.helpsignal.HelpSignalPlugin;
 import org.bukkit.ChatColor;
 import org.bukkit.configuration.file.FileConfiguration;
 
+import org.bukkit.entity.EntityType;
+
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class ConfigManager {
 
@@ -63,6 +67,57 @@ public class ConfigManager {
 
     public int getUnstuckCooldown() {
         return config.getInt("cooldown.unstuck-cooldown", 300);
+    }
+
+    // Downed system config
+
+    public boolean isDownedEnabled() {
+        return config.getBoolean("downed.enabled", true);
+    }
+
+    public int getDownedDeathCountdown() {
+        return config.getInt("downed.death-countdown", 30);
+    }
+
+    public int getDownedRescueTime() {
+        return config.getInt("downed.rescue-time", 5);
+    }
+
+    public double getDownedReviveHealthRatio() {
+        return config.getDouble("downed.revive-health-ratio", 0.5);
+    }
+
+    public double getDownedReviveHealthMin() {
+        return config.getDouble("downed.revive-health-min", 4);
+    }
+
+    public Set<EntityType> getAllowedDamageTypes() {
+        return config.getStringList("downed.allowed-damage-types").stream()
+                .map(s -> {
+                    try {
+                        return EntityType.valueOf(s.toUpperCase());
+                    } catch (IllegalArgumentException e) {
+                        return null;
+                    }
+                })
+                .filter(java.util.Objects::nonNull)
+                .collect(Collectors.toSet());
+    }
+
+    public List<String> getDownedEnabledWorlds() {
+        return config.getStringList("downed.enabled-worlds");
+    }
+
+    public boolean isAllowAttackDowned() {
+        return config.getBoolean("downed.allow-attack-downed", false);
+    }
+
+    public boolean isDownedCanAttack() {
+        return config.getBoolean("downed.downed-can-attack", false);
+    }
+
+    public boolean isMonstersIgnoreDowned() {
+        return config.getBoolean("downed.monsters-ignore-downed", true);
     }
 
     private String colorize(String message) {
