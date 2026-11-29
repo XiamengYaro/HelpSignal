@@ -4,6 +4,12 @@
 # Help Command Settings
 help:
   broadcast-to-all: true
+  # If false, only players with helpsignal.admin receive normal help requests.
+  # /sos admin always targets administrators.
+  allow-custom-message: true
+  max-message-length: 120
+  # Set to "none" to disable the clickable action.
+  click-command: "tpa %player%"
   format: "&c[求救] &e%player% &7正在请求帮助！位置: &f%x%, %y%, %z%"
   admin-format: "&c[管理员求救] &e%player% &7正在请求帮助！位置: &f%x%, %y%, %z%"
 
@@ -11,13 +17,10 @@ help:
 unstuck:
   search-radius: 5
   max-search-radius: 10
-  safe-blocks:
-    - "STONE"
-    - "DIRT"
-    - "GRASS_BLOCK"
-    - "COBBLESTONE"
-    - "OAK_PLANKS"
-    - "BEDROCK"
+  fallback-to-spawn: true
+  # Empty = any stable solid block can be used as support.
+  # Add materials here to restrict support blocks to a whitelist.
+  safe-blocks: []
   unsafe-blocks:
     - "LAVA"
     - "WATER"
@@ -44,9 +47,25 @@ downed:
   revive-health-ratio: 0.5
   # Minimum health restored on revive
   revive-health-min: 4
-  # Damage types allowed to hit downed players (empty = none)
-  allowed-damage-types:
-    - "PLAYER_ATTACK"
+  # Health ratio applied immediately when a player enters downed state
+  initial-health-ratio: 0.5
+  # Max distance between rescuer and target while the rescue is in progress
+  rescue-distance: 3.0
+  # Require a clear line of sight between rescuer and target
+  require-line-of-sight: true
+  # Cancel teleports while downed to prevent escaping the state
+  cancel-teleports: true
+  # Damage allowed to hit downed players. Empty = downed players are immune.
+  # Player attacks are separately controlled by allow-attack-downed below.
+  # Supported tags: ALL, PROJECTILE, MOB_ATTACK, ENTITY_ATTACK, or a Bukkit
+  # DamageCause name such as FALL, FIRE, DROWNING, STARVATION or VOID.
+  allowed-damage-types: []
+  # Lethal damage causes that kill immediately instead of entering downed state
+  ignored-damage-causes:
+    - "KILL"
+    - "SUICIDE"
+    - "VOID"
+    - "WORLD_BORDER"
   # Worlds where downed is enabled (empty = all worlds)
   enabled-worlds: []
   # Can players attack downed players
@@ -60,20 +79,42 @@ downed:
 messages:
   help-sent: "&a求救信号已发送！"
   help-received-admin: "&c[求救] &e%player% &7正在请求帮助！"
+  help-no-recipients: "&e当前没有可接收求救的在线玩家"
+  help-custom-disabled: "&c本服未开启自定义求救内容"
+  help-click: "&a[点击传送]"
+  help-click-hover: "&a点击传送到 %player%"
   unstuck-success: "&a已传送到安全位置！"
+  unstuck-far-success: "&a已传送到附近的安全位置！"
   unstuck-failed: "&c未找到安全位置，已传送至重生点"
+  unstuck-no-safe-location: "&c附近未找到安全位置，传送已取消"
+  unstuck-teleport-failed: "&c传送失败，请稍后重试"
+  unstuck-downed: "&c倒地状态不能使用 /unstuck"
   cooldown-active: "&c请等待 &e%time% &c秒后再使用"
   no-permission: "&c你没有权限使用此命令"
   player-only: "&c此命令只能由玩家执行"
+  reload-success: "&a配置已重载！"
+  reload-failed: "&c配置重载失败，请检查 config.yml 与服务器控制台"
+  not-downed: "&c你当前没有处于倒地状态"
+  downed-title: "&c你受了重伤！"
+  downed-subtitle: "&7等待其他玩家救援..."
+  downed-restored: "&c你仍处于重伤状态，倒计时已恢复！"
+  downed-restored-subtitle: "&7倒计时继续：%time% 秒"
   downed-triggered: "&c你受了重伤，倒地不起！等待救援..."
   downed-countdown: "&c重伤倒计时: &e%time% &c秒"
   downed-rescue-start: "&a%rescuer% 正在救援你..."
   downed-rescue-progress: "&a正在救援 %target%... &e%time% &c秒"
+  downed-rescue-target-progress: "&a正在被救援... 剩余 &e%time% &a秒"
+  downed-rescue-busy: "&e该玩家正在被其他人救援"
+  downed-rescue-too-far: "&c距离过远，救援已中止"
+  downed-rescue-cancelled: "&c救援已取消"
+  downed-rescue-no-permission: "&c你没有救援他人的权限"
   downed-rescued: "&a你被 %rescuer% 成功救援！"
   downed-rescue-success: "&a成功救援 %target%！"
+  downed-revived-title: "&a已复活！"
   downed-death: "&c你因伤势过重死亡了..."
-  downed-no-rescue: "&c无人救援，你已死亡..."
+  downed-no-rescue: "&c无人救援，你因伤势过重死亡了..."
   downed-killed: "&c你选择了放弃治疗"
+  downed-disabled-revive: "&a倒地系统已关闭，你已恢复行动"
   downed-broadcast: "&c[重伤] &e%player% &7倒地不起，等待救援！"
   downed-death-broadcast: "&c[重伤] &e%player% &7因伤势过重死亡了..."
   downed-rescued-broadcast: "&a[重伤] &e%player% &7被 %rescuer% 成功救援！"

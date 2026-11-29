@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (Paper 1.20.1 API)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Verify
+        run: mvn -B verify
+      - name: Upload plugin jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: helpsignal
+          path: target/helpsignal-*.jar
+          if-no-files-found: error
+
+  compatibility:
+    name: Compile (Paper 1.21.8 API)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Compile current Paper API
+        run: mvn -B clean compile -Dpaper.version=1.21.8-R0.1-SNAPSHOT

@@ -2,6 +2,7 @@ package com.xmcraft.helpsignal.listeners;
 
 import com.xmcraft.helpsignal.downed.DownedManager;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -17,11 +18,10 @@ public class RescueListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onInteractEntity(PlayerInteractEntityEvent event) {
-        if (!(event.getRightClicked() instanceof Player)) return;
+        if (event.getHand() != EquipmentSlot.HAND) return;
+        if (!(event.getRightClicked() instanceof Player target)) return;
 
         Player rescuer = event.getPlayer();
-        Player target = (Player) event.getRightClicked();
-
         if (!downedManager.isDowned(target)) return;
         if (rescuer.equals(target)) return;
 

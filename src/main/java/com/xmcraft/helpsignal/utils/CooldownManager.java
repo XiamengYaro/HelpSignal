@@ -22,17 +22,24 @@ public class CooldownManager {
         }
 
         UUID uuid = player.getUniqueId();
-        if (!cooldowns.containsKey(uuid)) {
-            return false;
-        }
-
         Map<String, Long> playerCooldowns = cooldowns.get(uuid);
-        if (!playerCooldowns.containsKey(command)) {
+        if (playerCooldowns == null) {
             return false;
         }
 
-        long cooldownEnd = playerCooldowns.get(command);
-        return System.currentTimeMillis() < cooldownEnd;
+        Long cooldownEnd = playerCooldowns.get(command);
+        if (cooldownEnd == null) {
+            return false;
+        }
+
+        if (System.currentTimeMillis() >= cooldownEnd) {
+            playerCooldowns.remove(command);
+            if (playerCooldowns.isEmpty()) {
+                cooldowns.remove(uuid);
+            }
+            return false;
+        }
+        return true;
     }
 
     public int getRemainingCooldown(Player player, String command) {
@@ -43,14 +50,17 @@ public class CooldownManager {
         UUID uuid = player.getUniqueId();
         Map<String, Long> playerCooldowns = cooldowns.get(uuid);
         long cooldownEnd = playerCooldowns.get(command);
-        long remaining = (cooldownEnd - System.currentTimeMillis()) / 1000;
-        return (int) Math.ceil(remaining);
+        long remainingMillis = Math.max(0L, cooldownEnd - System.currentTimeMillis());
+        return (int) Math.ceil(remainingMillis / 1000.0);
     }
 
     public void setCooldown(Player player, String command, int seconds) {
+        if (!plugin.getConfigManager().isCooldownEnabled() || seconds <= 0) {
+            return;
+        }
         UUID uuid = player.getUniqueId();
-        cooldowns.computeIfAbsent(uuid, k -> new HashMap<>());
-        cooldowns.get(uuid).put(command, System.currentTimeMillis() + (seconds * 1000L));
+        cooldowns.computeIfAbsent(uuid, ignored -> new HashMap<>())
+                .put(command, System.currentTimeMillis() + (seconds * 1000L));
     }
 
     public void removeCooldown(Player player, String command) {

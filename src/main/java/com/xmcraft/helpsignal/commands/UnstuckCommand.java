@@ -17,7 +17,7 @@ public class UnstuckCommand implements CommandExecutor {
 
     public UnstuckCommand(HelpSignalPlugin plugin) {
         this.plugin = plugin;
-        this.safetyUtil = new SafetyUtil(plugin);
+        this.safetyUtil = plugin.getSafetyUtil();
     }
 
     @Override
@@ -32,29 +32,41 @@ public class UnstuckCommand implements CommandExecutor {
             return true;
         }
 
+        ConfigManager configManager = plugin.getConfigManager();
+        if (plugin.getDownedManager().isDowned(player)) {
+            player.sendMessage(configManager.getMessage("unstuck-downed"));
+            return true;
+        }
+
         CooldownManager cooldownManager = plugin.getCooldownManager();
         if (cooldownManager.isOnCooldown(player, "unstuck")) {
             int remaining = cooldownManager.getRemainingCooldown(player, "unstuck");
-            String message = plugin.getConfigManager().getMessage("cooldown-active")
+            String message = configManager.getMessage("cooldown-active")
                     .replace("%time%", String.valueOf(remaining));
             player.sendMessage(message);
             return true;
         }
 
-        ConfigManager configManager = plugin.getConfigManager();
+        SafetyUtil.Result result = safetyUtil.findSafeLocation(player.getLocation());
+        if (result.outcome() == SafetyUtil.Outcome.FAILED || result.location() == null) {
+            player.sendMessage(configManager.getMessage("unstuck-no-safe-location"));
+            return true;
+        }
 
-        Location originalLocation = player.getLocation().clone();
+        Location safeLocation = result.location();
+        player.leaveVehicle();
+        if (!player.teleport(safeLocation)) {
+            player.sendMessage(configManager.getMessage("unstuck-teleport-failed"));
+            return true;
+        }
 
-        Location safeLocation = safetyUtil.findSafeLocation(player.getLocation());
-
-        boolean foundSafe = !safeLocation.equals(player.getWorld().getSpawnLocation());
-
-        player.teleport(safeLocation);
-
-        if (foundSafe) {
-            player.sendMessage(configManager.getMessage("unstuck-success"));
-        } else {
-            player.sendMessage(configManager.getMessage("unstuck-failed"));
+        switch (result.outcome()) {
+            case SAFE -> player.sendMessage(configManager.getMessage("unstuck-success"));
+            case FAR_SAFE -> player.sendMessage(configManager.getMessage("unstuck-far-success"));
+            case SPAWN -> player.sendMessage(configManager.getMessage("unstuck-failed"));
+            case FAILED -> {
+                return true;
+            }
         }
 
         cooldownManager.setCooldown(player, "unstuck", configManager.getUnstuckCooldown());
